@@ -71,6 +71,7 @@ section.alt{background:var(--soft)}
 .grid{display:grid;gap:20px}
 .g3{grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
 .g4{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+.fmap{margin:6px 0 2px;max-width:340px}.fmap .mapbox{border-radius:10px;border:2px solid rgba(255,255,255,.25)}
 .mapbox{border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#F6F1F0}
 .card{display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;color:var(--ink)}
 .card:hover{border-color:#E0B7B2;color:var(--ink)}
@@ -201,7 +202,7 @@ function footer(){
   const s=D.settings, line=s.line_url?.th;
   $('foot').innerHTML=`<div class="wrap">
    <div class="col"><h4 style="font-family:Kanit;font-size:20px">${esc(S('company_name'))}</h4><span>${esc(S('address'))}</span>
-     <span>${esc(S('phone'))}${S('email')?' · '+esc(S('email')):''}</span>${s.map_url?.th?`<a href="${esc(s.map_url.th)}" target="_blank" rel="noopener">${t('map')} →</a>`:''}</div>
+     <span>${esc(S('phone'))}${S('email')?' · '+esc(S('email')):''}</span>${mapSrc()?`<div class="fmap">${mapBox(170)}</div>`:''}${s.map_url?.th?`<a href="${esc(s.map_url.th)}" target="_blank" rel="noopener">${t('map')} →</a>`:''}</div>
    <div class="col"><h4>${t('products')}</h4>${CATS.map(c=>`<a href="#/products?cat=${encodeURIComponent(c.key)}">${esc(c[LANG])}</a>`).join('')}</div>
    <div class="col"><h4>${t('company')}</h4><a href="#/about">${t('about')}</a><a href="#/news">${t('news')}</a><a href="#/guide">${t('guide')}</a>
      ${(D.pages||[]).map(p=>`<a href="#/page/${encodeURIComponent(p.page_id)}">${esc(tx(p,'title'))}</a>`).join('')}</div>

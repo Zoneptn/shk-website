@@ -71,6 +71,7 @@ section.alt{background:var(--soft)}
 .grid{display:grid;gap:20px}
 .g3{grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
 .g4{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+.mapbox{border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#F6F1F0}
 .card{display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;color:var(--ink)}
 .card:hover{border-color:#E0B7B2;color:var(--ink)}
 .card .img,.card .ph{height:200px}
@@ -171,6 +172,10 @@ function pic(folder,f,label,cls=''){ const u=src(folder,f); const ph=`<div class
   if(!u) return ph; const stem=/^data:/.test(u)?'':u.replace(/\.(png|jpe?g|webp)$/i,''); const alts=stem?['webp','jpg','png'].map(e=>stem+'.'+e).filter(x=>x!==u).join('|'):'';
   return `<img class="img ${cls}" src="${esc(u)}" alt="${esc(label||'')}" loading="lazy" data-alts="${esc(alts)}" onerror="imgErr(this)" data-ph="${esc(ph)}">`; }
 function imgErr(el){ const a=(el.dataset.alts||'').split('|').filter(Boolean); if(a.length){ el.dataset.alts=a.slice(1).join('|'); el.src=a[0]; } else el.outerHTML=el.dataset.ph; }
+function mapSrc(){ const s=D.settings, raw=(s.map_embed?.th||'').trim();
+  if(raw){ const m=raw.match(/src=["']([^"']+)["']/); const u=m?m[1]:raw; if(/^https:\/\/(www\.)?google\.[a-z.]+\/maps\/embed/.test(u)) return u; }
+  const q=(s.map_query?.th||'').trim()||(s.address?.th||'').trim(); return q?`https://maps.google.com/maps?q=${encodeURIComponent(q)}&z=16&output=embed`:''; }
+function mapBox(h=380){ const u=mapSrc(); return u?`<div class="mapbox"><iframe src="${esc(u)}" height="${h}" style="border:0;width:100%;display:block" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen title="map"></iframe></div>`:''; }
 function param(q,k){ const m=(q||'').match(new RegExp('(?:^|&)'+k+'=([^&]*)')); return m?decodeURIComponent(m[1]):''; }
 
 function header(){
@@ -301,7 +306,7 @@ const V={
     <tr><th>${t('address')}</th><td>${esc(S('address'))}</td></tr><tr><th>${t('phone')}</th><td>${esc(S('phone'))}</td></tr><tr><th>${t('email')}</th><td>${esc(S('email'))}</td></tr>
     <tr><th>LINE</th><td>${esc(S('line_id'))}</td></tr></table>
     <div style="display:flex;gap:12px;flex-wrap:wrap">${line?`<a class="btn line" href="${esc(line)}" target="_blank" rel="noopener">${t('lineBtn')}</a>`:''}${s.map_url?.th?`<a class="btn red" href="${esc(s.map_url.th)}" target="_blank" rel="noopener">${t('map')}</a>`:''}</div></div>
-   <div style="border-radius:16px;overflow:hidden">${pic('company',s.about_image_1?.th,'office')}</div></div></section>`;
+   <div>${mapBox()||`<div style="border-radius:16px;overflow:hidden">${pic('company',s.about_image_1?.th,'office')}</div>`}</div></div></section>`;
  },
  notfound(){ return `<section class="blk"><div class="wrap"><div class="empty">404 · <a href="#/">${esc(S('short_name'))}</a></div></div></section>`; }
 };

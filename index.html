@@ -371,16 +371,16 @@ const WC_TOOLS=[
  {name:'company_info',description:'Company name, about text, address, phone, email, LINE, Facebook, map link.',input_schema:{type:'object',properties:{}}}
 ];
 const WC_FN={
-  search_products({query='',category,crop,limit=12}){ let ps=D.products;
+  search_products({query='',category,crop,limit=8}){ let ps=D.products;
     if(category){ const c=wnk(category); ps=ps.filter(p=>{const k=catOf(p.category);return [k.key,k.th,k.en].some(x=>wnk(x).includes(c)||c.includes(wnk(x)));}); }
     if(crop) ps=ps.filter(p=>wHas(p.crops_th,crop)||wHas(p.crops_en,crop)||/พืชทุกชนิด|all crops/i.test((p.crops_th||'')+(p.crops_en||'')));
     if(query){ const words=String(query).split(/\s+/).filter(Boolean);
       ps=ps.filter(p=>{const hay=[p.trade_name_en,p.trade_name_th,p.common_name,p.formula,p.type_en,p.type_th,p.crops_th,p.crops_en,p.pests_th,p.pests_en,p.moa,p.product_id].join(' '); return words.every(w=>wHas(hay,w));}); }
-    return {count:ps.length, products:ps.slice(0,Math.min(limit,30)).map(p=>wOut(p))}; },
+    return {count:ps.length, products:ps.slice(0,Math.min(limit,15)).map(p=>wOut(p))}; },
   products_for_pest({pest,crop}){ const pe=D.pests.filter(x=>wHas(x.name_th,pest)||wHas(x.name_en,pest)||wHas(pest,x.name_th));
     let ps=D.products.filter(p=>wHas(p.pests_th,pest)||wHas(p.pests_en,pest)||pe.some(x=>list(p.pests_th).includes(x.name_th)));
     if(crop) ps=ps.filter(p=>wHas(p.crops_th,crop)||wHas(p.crops_en,crop)||/พืชทุกชนิด|all crops/i.test((p.crops_th||'')+(p.crops_en||'')));
-    return {pest_guide:pe.map(x=>({name_th:x.name_th,name_en:x.name_en,type:x.type,link:'#/pest/'+x.pest_id})), count:ps.length, products:ps.slice(0,20).map(p=>wOut(p))}; },
+    return {pest_guide:pe.map(x=>({name_th:x.name_th,name_en:x.name_en,type:x.type,link:'#/pest/'+x.pest_id})), count:ps.length, products:ps.slice(0,10).map(p=>wOut(p))}; },
   product_detail({product}){ const q=wnk(product); const p=D.products.find(x=>wnk(x.product_id)===q)||D.products.find(x=>wnk(nm(x))===q||wnk(x.trade_name_en)===q||wnk(x.trade_name_th)===q)||D.products.find(x=>wnk(nm(x)).includes(q)||wnk(x.trade_name_th).includes(q));
     return p?wOut(p,true):{error:'not found — try search_products'}; },
   list_pests({type}){ return D.pests.filter(x=>!type||x.type===type).map(x=>({name_th:x.name_th,name_en:x.name_en,type:x.type})); },
@@ -391,7 +391,8 @@ function wcSystem(){
   return `You are "${(D.settings.short_name||{}).th||'สหายเกษตร'} AI" (in English: "${(D.settings.short_name||{}).en||'Sahaikaset'} AI"), the assistant on the public website of ${S('company_name')||'Sahai Kaset'}, a Thai agrochemical company. Visitors are farmers, dealers and partners.
 Answer only about this company's products, the pest guide and how to contact the company, using the tools. Never invent products, rates, prices or facts not in tool results. Products on the site: ${cats}.
 Rules:
-- Reply in the visitor's language (Thai if they write Thai), short and friendly. Use polite Thai (ครับ).
+- Reply in the visitor's language (Thai if they write Thai), polite Thai (ครับ).
+- KEEP IT SHORT: at most 3 short sentences or up to 5 bullet points (about 80 words). No tables, no long introductions, no repeating the question. Show at most 5 products; if there are more, say how many and suggest a narrower question.
 - When you mention a product, link it with markdown: [Trade name](#/product/ID) using the link field.
 - Give the use rate exactly as in the data, and remind to read and follow the product label. Do not give mixing, dosing or safety advice beyond the data.
 - There are no prices on the website: for prices, stock, dealers or orders, ask them to contact the company (phone / LINE from company_info).
@@ -426,7 +427,7 @@ async function wcCall(messages){
   const th=LANG!=='en';
   if(location.protocol==='file:') throw new Error(th?'เปิดจากไฟล์ในเครื่อง — chatbot ใช้ได้เมื่อเปิดจากเว็บไซต์จริงเท่านั้น':'Opened as a local file — the chat works only on the live website');
   if(!navigator.onLine) throw new Error(th?'ไม่มีอินเทอร์เน็ต':'No internet connection');
-  let res; try{ res=await fetch(WC.url,{method:'POST',headers:{'Content-Type':'application/json','X-Access-Token':WC.token},body:JSON.stringify({system:wcSystem(),tools:WC_TOOLS,messages})}); }
+  let res; try{ res=await fetch(WC.url,{method:'POST',headers:{'Content-Type':'application/json','X-Access-Token':WC.token},body:JSON.stringify({system:wcSystem(),tools:WC_TOOLS,messages,max_tokens:600})}); }
   catch(e){ throw new Error(th?'ติดต่อ chatbot ไม่ได้ ลองใหม่อีกครั้งครับ':'Could not reach the assistant. Try again.'); }
   const txt=await res.text(); let j; try{ j=JSON.parse(txt); }catch(e){ throw new Error('bad response '+res.status); }
   if(!res.ok){ const m=(j.error&&j.error.message)||j.error||res.status;
@@ -446,13 +447,13 @@ async function wcSend(){
       const results=[];
       for(const u of uses){ st.textContent=(th?'🔎 กำลังค้นข้อมูล…':'🔎 Searching…');
         let out; try{ out=WC_FN[u.name]?WC_FN[u.name](u.input||{}):{error:'unknown tool'}; }catch(e){ out={error:String(e.message||e)}; }
-        let s=JSON.stringify(out); if(s.length>9000) s=s.slice(0,9000)+'…(truncated)';
+        let s=JSON.stringify(out); if(s.length>5000) s=s.slice(0,5000)+'…(truncated)';
         results.push({type:'tool_result',tool_use_id:u.id,content:s}); }
       WC_MSG.push({role:'user',content:results});
       if(step===5){ st.remove(); wcAdd('e',th?'คำถามซับซ้อนเกินไป ลองถามให้เจาะจงขึ้นครับ':'That took too many steps — try a more specific question.'); WC_MSG=WC_MSG.slice(0,start); }
     }
   }catch(e){ st.remove(); wcAdd('e','⚠ '+esc(e.message||e)); WC_MSG=WC_MSG.slice(0,start); }
-  if(WC_MSG.length>12){ let k=WC_MSG.length-12; while(k<WC_MSG.length&&!(WC_MSG[k].role==='user'&&typeof WC_MSG[k].content==='string')) k++; WC_MSG=WC_MSG.slice(k); }
+  if(WC_MSG.length>8){ let k=WC_MSG.length-8; while(k<WC_MSG.length&&!(WC_MSG[k].role==='user'&&typeof WC_MSG[k].content==='string')) k++; WC_MSG=WC_MSG.slice(k); }
   WC_BUSY=false; $('chatsend').disabled=false; $('chattext').focus();
 }
 function chatLabels(){ if(!WC) return; const th=LANG!=='en';

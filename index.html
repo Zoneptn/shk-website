@@ -24,6 +24,7 @@ header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0
 .hd{display:flex;align-items:center;gap:20px;min-height:76px}
 .brand{display:flex;align-items:center;gap:12px;color:var(--ink)}
 .brand img,.brand .ph{width:52px;height:52px;border-radius:10px;object-fit:contain}
+.brand img{width:auto;max-width:150px;border-radius:0}
 .brand b{font-family:Kanit,sans-serif;font-size:20px;color:var(--red);display:block;line-height:1.1}
 .brand small{font-size:12px;color:var(--mute)}
 nav.main{display:flex;align-items:center;gap:2px;flex:1}
@@ -73,6 +74,9 @@ section.alt{background:var(--soft)}
 .card{display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;color:var(--ink)}
 .card:hover{border-color:#E0B7B2;color:var(--ink)}
 .card .img,.card .ph{height:200px}
+.card .img.prod,.card .ph.prod{height:260px}
+.card img.prod{object-fit:contain;background:#fff;padding:14px;border-bottom:1px solid var(--line)}
+.hero img.fit{object-fit:contain;background:#fff;padding:28px}
 .card .cb{padding:16px 18px;display:flex;flex-direction:column;gap:4px}
 .card h3{font-size:20px}
 .cat{font-size:12px;font-weight:600}
@@ -200,7 +204,7 @@ function footer(){
      ${s.facebook_url?.th?`<a href="${esc(s.facebook_url.th)}" target="_blank" rel="noopener">Facebook</a>`:''}<a href="#/page/privacy">${t('privacy')}</a></div>
   </div><div class="copy">© ${new Date().getFullYear()} ${esc((s.company_name||{}).en||'')}</div>`;
 }
-const pcard=p=>{const c=catOf(p.category);return `<a class="card" href="#/product/${encodeURIComponent(p.product_id)}">${pic(pf(p),p.image,nm(p))}
+const pcard=p=>{const c=catOf(p.category);return `<a class="card" href="#/product/${encodeURIComponent(p.product_id)}">${pic(pf(p),p.image,nm(p),'prod')}
   <div class="cb"><span class="cat" style="color:${c.color}">${esc(c[LANG])}</span><h3>${esc(nm(p))}</h3>${nmSub(p)?`<div style="font-size:14px;margin:-2px 0 2px">${esc(nmSub(p))}</div>`:''}
   <span class="muted" style="font-size:14px">${esc(line2(p))}</span></div></a>`;};
 const pestcard=p=>`<a class="card" href="#/pest/${encodeURIComponent(p.pest_id)}">${pic('pests',p.image,p.name_th)}<div class="cb"><h3>${esc(LANG==='en'&&p.name_en?p.name_en:p.name_th)}</h3><span class="muted" style="font-size:14px">${esc(LANG==='en'?p.name_th:p.name_en)}</span></div></a>`;
@@ -214,7 +218,7 @@ const V={
     return `<a class="card" href="#/guide?type=${pt.key}">${pic('pests',f&&f.image,pt[LANG])}<div class="cb"><h3>${esc(pt[LANG])}</h3><span class="muted" style="font-size:14px">${esc(ex.slice(0,3).map(p=>LANG==='en'&&p.name_en?p.name_en:p.name_th).join(' · '))}</span></div></a>`;}).join('');
   return `<section class="hero"><div class="wrap"><div><span class="eyebrow">${esc(S('tagline'))}</span><h1 style="margin-top:12px">${esc(S('hero_title'))}</h1>
     <p>${esc(S('hero_text'))}</p><div style="display:flex;gap:12px;flex-wrap:wrap"><a class="btn white" href="#/products">${t('seeProducts')}</a><a class="btn ghost" href="#/guide">${t('byPest')}</a></div></div>
-    ${pic('company',s.hero_image?.th,'hero')}</div></section>
+    ${pic('company',s.hero_image?.th,'hero',/\.(png|svg)$/i.test(s.hero_image?.th||'')?'fit':'')}</div></section>
    <section class="blk"><div class="wrap about"><div class="ag">${pic('company',s.about_image_1?.th,'office')}${pic('company',s.about_image_2?.th,'team')}${pic('company',s.about_image_3?.th,'field day')}</div>
     <div><span class="eyebrow">${t('about')}</span><h2 style="font-size:38px;margin:12px 0 16px">${esc(S('about_title'))}</h2><p class="prose" style="margin:0">${esc(S('about_text'))}</p>
     ${vals.length?`<div class="vals">${vals.map(v=>`<div>${esc(v)}</div>`).join('')}</div>`:''}</div></div></section>

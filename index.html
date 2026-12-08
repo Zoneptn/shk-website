@@ -43,13 +43,23 @@ nav.main{display:flex;align-items:center;gap:2px;flex:1}
 .burger{display:none;background:none;border:1px solid #D9CBC7;border-radius:8px;width:46px;height:46px;cursor:pointer}
 @media(max-width:980px){
   .burger{display:inline-flex;align-items:center;justify-content:center}
-  nav.main{display:none;position:absolute;top:76px;left:0;right:0;background:#fff;border-bottom:1px solid var(--line);flex-direction:column;align-items:stretch;padding:8px 16px 16px}
+  nav.main{display:none;position:absolute;top:76px;left:0;right:0;background:#fff;border-bottom:1px solid var(--line);flex-direction:column;align-items:stretch;padding:6px 16px 18px;
+    max-height:calc(100vh - 76px);max-height:calc(100dvh - 76px);overflow-y:auto;overscroll-behavior:contain;box-shadow:0 14px 30px rgba(60,20,18,.18)}
   body.menu nav.main{display:flex}
-  .dd{position:static;box-shadow:none;border:0;padding:0 0 0 14px;display:block}
+  .nv{border-bottom:1px solid var(--line)}
+  .nv>a,.nv>button{display:flex;width:100%;justify-content:space-between;align-items:center;padding:14px 4px;font-size:17px;min-height:52px}
+  .dd,.nv:hover .dd{position:static;box-shadow:none;border:0;padding:0 0 10px 6px;display:none;min-width:0}
+  .nv.open .dd{display:block}
+  .nv.open>button{color:var(--red)}
+  .dd a{padding:9px 10px}
+  .mcta{display:flex!important;margin-top:14px;justify-content:center}
   .hdr-r .btn{display:none}
 }
+@media(min-width:981px){.mcta{display:none!important}}
 @media(max-width:600px){
+  nav.main{max-height:calc(100vh - 68px);max-height:calc(100dvh - 68px)}
   .hd{gap:10px;min-height:68px}.brand{gap:8px}.brand img,.brand .ph{width:42px;height:42px}
+  .brand img{width:auto;height:36px;max-width:96px}
   .brand b{font-size:18px}.brand small{display:none}
   .lang{padding:8px 10px;font-size:13px;white-space:nowrap;min-height:44px}
   nav.main{top:68px}.hdr-r{margin-left:auto}
@@ -260,7 +270,8 @@ function header(){
    <div class="nv"><a href="#/news">${t('news')}</a></div>
    ${socials().length?`<div class="nv"><button type="button">${t('media')} ▾</button><div class="dd" style="min-width:250px">
      ${socials().map(x=>`<a href="${esc(D.settings[x.k].th)}" target="_blank" rel="noopener">${sIcon(x)}<span>${x.name}<small>${esc(x[LANG])}</small></span></a>`).join('')}</div></div>`:''}
-   ${topPages().map(p=>`<div class="nv"><a href="#/page/${encodeURIComponent(p.page_id)}">${esc(tx(p,'title'))}</a></div>`).join('')}`;
+   ${topPages().map(p=>`<div class="nv"><a href="#/page/${encodeURIComponent(p.page_id)}">${esc(tx(p,'title'))}</a></div>`).join('')}
+   <a class="btn red mcta" href="#/contact">${t('contact')}</a>`;
   document.querySelectorAll('.nv>button').forEach(b=>b.onclick=e=>{e.stopPropagation();const n=b.parentElement,o=n.classList.contains('open');document.querySelectorAll('.nv.open').forEach(x=>x.classList.remove('open'));if(!o)n.classList.add('open');});
   $('lang').innerHTML=LANG==='th'?'<b>ไทย</b> / ENG':'ไทย / <b>ENG</b>';
   $('ctaContact').textContent=t('contact');
